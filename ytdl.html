@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+<title>YTDL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="static/bulma.min.css" rel="stylesheet">
+</head>
+
+<body class="has-background-danger"><section class="section"><div class="container">
+
+<div class="block">
+  <input class="input is-link is-large" type="text" id="cmd" placeholder="enter url...">
+</div>
+
+<div class="block">
+<div class="buttons is-right">
+  <div class="select is-primary is-medium">
+  <select id="options">
+    <option value="SAVE">TXT</option>
+    <option value="AUDIO">AUDIO</option>
+    <option value="PLAYLIST">PLAYLIST</option>
+    <option value="VIDEO">VIDEO</option>
+  </select>
+  </div>
+
+  <button class="button is-primary is-medium" onclick="startDL()">GO</button>
+</div>
+</div>
+
+<div class="block">
+  <hr width="100%"/>
+
+  <div class="control">
+    <textarea class="textarea is-size-7 is-family-code has-text-info has-background-black" style="white-space: nowrap;" rows="25" id="output"></textarea>
+  </div>
+</div>
+
+</div></section>
+<!------------------------------------------------------------------>
+<script>
+var ws = new WebSocket("ws://"+location.host+"/websocket");
+var cmdInput = document.getElementById("cmd");
+var outWindow = document.getElementById("output");
+var optSelect = document.getElementById("options");
+
+ws.onopen = function() {
+  outWindow.append("Status: Connected\n");
+};
+
+ws.onmessage = function(evt) {
+  outWindow.append(evt.data);
+  outWindow.scrollTop = outWindow.scrollHeight;
+};
+
+ws.onclose = function() {
+  outWindow.append("Status: Disconnected\n");
+};
+
+function startDL() {
+  ws.send(JSON.stringify( {
+    url: cmdInput.value,
+    opt: optSelect.value
+  } ));
+  cmdInput.value = "";
+}
+
+</script>
+<!------------------------------------------------------------------>
+</body>
+</html>
